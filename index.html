@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora · Todo Progress Tracker</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient animated aurora background, purely decorative -->
+  <div class="aurora-bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26">
+            <circle cx="16" cy="16" r="13" fill="none" stroke="url(#brandGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="65 100"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0%" stop-color="#7C6AEF"/>
+                <stop offset="55%" stop-color="#2FBFAA"/>
+                <stop offset="100%" stop-color="#F472B6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Aurora</h1>
+          <p>Todo Progress Tracker</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search tasks…" autocomplete="off" />
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark / light mode" aria-label="Toggle dark or light mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== STATS ===================== -->
+    <section class="stats-grid" id="statsGrid" aria-label="Task statistics">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--total">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Total tasks</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--done">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-value" id="statCompleted">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--pending">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-value" id="statPending">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+      </div>
+      <div class="stat-card stat-card--ring">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 60 60" width="46" height="46">
+            <circle cx="30" cy="30" r="25" fill="none" stroke-width="6" class="ring-track"/>
+            <circle cx="30" cy="30" r="25" fill="none" stroke-width="6" class="ring-fill" id="statRing" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stat-copy">
+          <span class="stat-value" id="statPercent">0%</span>
+          <span class="stat-label">Completion</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LISTS / CATEGORIES ===================== -->
+    <section class="lists-row" aria-label="Todo lists">
+      <div class="lists-scroll" id="listsScroll">
+        <!-- category pills injected by JS -->
+      </div>
+      <button class="add-list-btn" id="addListBtn" title="Create a new list">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New list
+      </button>
+    </section>
+
+    <!-- ===================== MAIN PANEL ===================== -->
+    <main class="panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2 id="activeListName">All Tasks</h2>
+          <span class="panel-sub" id="activeListSub">Everything you're tracking, in one place</span>
+        </div>
+        <button class="danger-ghost-btn" id="deleteListBtn" title="Delete this list">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Delete list
+        </button>
+      </div>
+
+      <form class="add-task-form" id="addTaskForm">
+        <input type="text" id="taskInput" placeholder="Add a task to this list… e.g. Two Sum" autocomplete="off" maxlength="140" />
+        <button type="submit" class="add-task-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </form>
+
+      <div class="filter-row" role="tablist" aria-label="Filter tasks">
+        <button class="filter-btn is-active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+
+      <ul class="task-list" id="taskList"><!-- tasks injected by JS --></ul>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <p id="emptyStateText">No tasks yet — add your first one above.</p>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ===================== NEW LIST MODAL ===================== -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Create a new list</h3>
+      <p class="modal-hint">Give it a short, clear name — like SQL, Interview, or Revision.</p>
+      <form id="newListForm">
+        <input type="text" id="newListInput" placeholder="List name" maxlength="24" autocomplete="off" />
+        <div class="emoji-row" id="emojiRow"><!-- emoji swatches injected by JS --></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelListBtn">Cancel</button>
+          <button type="submit" class="btn-solid">Create list</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -195,6 +195,13 @@
     return d.innerHTML;
   }
 
+  function splitTaskTitles(input) {
+    return input
+      .split(/[,\n]/)
+      .map(part => part.trim())
+      .filter(Boolean);
+  }
+
   /* ---------------------------------------------------------
      DERIVED DATA
   --------------------------------------------------------- */
@@ -415,8 +422,8 @@
      ACTIONS: TASKS
   --------------------------------------------------------- */
   function addTask(title) {
-    const trimmed = title.trim();
-    if (!trimmed) return;
+    const titles = splitTaskTitles(title);
+    if (titles.length === 0) return;
 
     let targetListId = activeListId;
     if (targetListId === 'all') {
@@ -428,15 +435,18 @@
       targetListId = lists[0].id;
     }
 
-    tasks.push({
-      id: uid('t'),
-      listId: targetListId,
-      title: trimmed,
-      completed: false,
-      createdAt: Date.now(),
-      completedAt: null,
-      solveCount: 0,
-      history: [],
+    const now = Date.now();
+    titles.forEach((taskTitle, index) => {
+      tasks.push({
+        id: uid('t'),
+        listId: targetListId,
+        title: taskTitle,
+        completed: false,
+        createdAt: now + index,
+        completedAt: null,
+        solveCount: 0,
+        history: [],
+      });
     });
     saveTasks();
     renderAll();
